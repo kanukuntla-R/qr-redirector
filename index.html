@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Redirecting…</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; padding: 24px; }
+</style>
+<script>
+(async () => {
+  // 1) Read incoming labels
+  const u = new URL(location.href);
+  const event = u.searchParams.get('event') || 'Unknown';
+  const loc   = u.searchParams.get('loc')   || 'Unknown';
+  const table = u.searchParams.get('table') || 'Unknown';
+  const note  = u.searchParams.get('note')  || '';
+  const to    = u.searchParams.get('to')    || 'https://career.asu.edu';
+
+  // 2) Build your Apps Script logging URL (KEEP your exec here)
+  const LOGGER = 'https://script.google.com/macros/s/AKfycbzsY8ItRKauxPdK3vX6Rowqa-LDp6Au5RRbi5Bs6mTfaGsZQpNvvYLAv3XRGQGXHaMr3g/exec';
+  const logUrl = new URL(LOGGER);
+  logUrl.searchParams.set('event', event);
+  logUrl.searchParams.set('loc',   loc);
+  logUrl.searchParams.set('table', table);
+  if (note) logUrl.searchParams.set('note', note);
+  logUrl.searchParams.set('to', to);
+
+  // 3) Fire-and-forget ping (so redirect is not blocked by CORS)
+  const ping = fetch(logUrl.toString(), { mode: 'no-cors', keepalive: true })
+    .catch(() => { /* ignore */ });
+
+  // 4) Give the ping a tiny head start, then redirect
+  setTimeout(() => { location.replace(to); }, 80);
+})();
+</script>
+<p>Taking you to the page… If nothing happens, <a id="fallback" href="https://career.asu.edu">tap here</a>.</p>
+<script>
+  // Make the fallback link honor the ?to= param
+  const u = new URL(location.href);
+  const to = u.searchParams.get('to') || 'https://career.asu.edu';
+  document.getElementById('fallback').href = to;
+</script>
+
